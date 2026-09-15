@@ -341,6 +341,11 @@ class WC_Telr_Payment_Gateway extends WC_Payment_Gateway
     {
         global $wpdb;
         $table_name = $wpdb->prefix . 'telr_capture_transcations';
+
+        if (!$this->verify_ivp_signature($_POST)) {
+            error_log('Telr IVP callback: tran_check mismatch - rejected');
+            die('Invalid signature');
+        }
 		
         if (isset($_GET['cart_id']) && !empty($_GET['cart_id'])) {
             // proceed to update order payment details:
@@ -503,6 +508,50 @@ class WC_Telr_Payment_Gateway extends WC_Payment_Gateway
             }
             exit;
         }
+    }
+
+    /**
+     * Verify the tran_check hash sent with an IVP notification.
+     *
+     * The gateway builds the hashed string as the store auth key followed by
+     * ":<value>" for each of the fields below, in this order, using the raw
+     * (un-encoded) values and an empty string for any value it did not set.
+     * tran_check carries the SHA1 of that string.
+     *
+     * @param array $post
+     * @return bool
+     */
+    public function verify_ivp_signature($post)
+    {
+        $fields = array(
+            'tran_store',
+            'tran_cartid',
+            'tran_order',
+            'tran_ref',
+            'tran_type',
+            'tran_authstatus',
+            'tran_authcode',
+            'tran_authmessage',
+            'tran_currency',
+            'tran_amount'
+        );
+
+        $received = isset($post['tran_check']) && is_scalar($post['tran_check'])
+            ? (string)$post['tran_check']
+            : '';
+
+        if ($received === '') {
+            return false;
+        }
+
+        // Never logged: contains the auth key.
+        $plain = (string)$this->store_secret;
+        foreach ($fields as $field) {
+            $value = isset($post[$field]) && is_scalar($post[$field]) ? (string)$post[$field] : '';
+            $plain .= ':' . $value;
+        }
+
+        return hash_equals(strtolower(sha1($plain)), strtolower($received));
     }
 
     public function payment_requery($query) {
