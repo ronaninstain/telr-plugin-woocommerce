@@ -8,7 +8,7 @@ This plugin enables your WooCommerce powered platform to start accepting payment
 * Log in to the WordPress administration system, from the side menu select the Plugins option and click on 'Add New' button .
 * Upload the created zip file and activate
 * Locate the line for Telr in plugins page and click on setting option
-* Add your 'Store ID' and 'Authentication Key' in the payment setting page and fill all required fileds (Note : If you have not 'Store ID' and 'Authentication Key' please contact with Telr support)
+* Add your 'Store ID' and 'Authentication Key' in the payment setting page and fill all required fileds (Note : If you don't have 'Store ID' and 'Authentication Key' please contact with Telr support)
 
 ### License ###
 
